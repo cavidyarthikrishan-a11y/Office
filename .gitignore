@@ -1,0 +1,13 @@
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Private owner runtime data & secrets (never commit)
+private-data/
+.env
+.env.*
+
+# OS metadata
+.DS_Store
+Thumbs.db
