@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "pdf-toolkit",
+    "name": "PDF Toolkit · Offline Lite",
+    "category": "PDF & images",
+    "platform": "Desktop browser",
+    "version": "1.1",
+    "description": "Merge, split and organise PDFs, compress images or turn images into a PDF. Export selectable PDF text to Word (.docx). Scans, images and original formatting are not converted.",
+    "instructions": "Extract the ZIP and open PDF_TOOL.html in a current desktop browser. Disconnect from the internet if you wish. Select a tool and use copies of unencrypted documents. Check the saved output before sharing.",
+    "file": "pdf-offline.zip",
+    "sizeMB": "0.68",
+    "updated": "2026-12-22"
+  }
+]
