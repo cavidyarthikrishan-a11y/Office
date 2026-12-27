@@ -81,7 +81,30 @@ const navWidth=matchMedia('(min-width:1251px)')
 navWidth.addEventListener('change',()=>{if(nav.classList.contains('open'))menu.click()})
 document.querySelector('#saved')?.addEventListener('click',e=>{if(e.target.closest('button'))e.currentTarget.closest('details').open=false})
 const drops=[...document.querySelectorAll('#nav details')]
-for(const drop of drops)drop.addEventListener('toggle',()=>{if(drop.open)for(const other of drops)if(other!==drop)other.open=false})
+const hoverCapable=matchMedia('(hover: hover) and (pointer: fine)')
+for(const drop of drops){
+ let closeTimer=null,hoverOpenedAt=0
+ const clearClose=()=>{if(closeTimer){clearTimeout(closeTimer);closeTimer=null}}
+ drop.addEventListener('toggle',()=>{if(drop.open)for(const other of drops)if(other!==drop)other.open=false})
+ drop.addEventListener('pointerenter',e=>{
+  if(e.pointerType!=='mouse'||!navWidth.matches||!hoverCapable.matches)return
+  clearClose()
+  if(!drop.open){hoverOpenedAt=performance.now();drop.open=true}
+ })
+ drop.addEventListener('pointerleave',e=>{
+  if(e.pointerType!=='mouse'||!navWidth.matches||!hoverCapable.matches)return
+  clearClose()
+  closeTimer=setTimeout(()=>{drop.open=false;closeTimer=null},200)
+ })
+ drop.querySelector('summary')?.addEventListener('click',e=>{
+  if(navWidth.matches&&hoverCapable.matches&&drop.open&&performance.now()-hoverOpenedAt<450){
+   e.preventDefault();hoverOpenedAt=0
+  }
+ })
+ drop.addEventListener('focusout',e=>{
+  if(navWidth.matches&&drop.open&&e.relatedTarget&&!drop.contains(e.relatedTarget))drop.open=false
+ })
+}
 document.addEventListener('click',e=>{for(const d of drops)if(!d.contains(e.target))d.open=false})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const d of drops)d.open=false})
 function openArea(){const target=document.getElementById(location.hash.slice(1));if(target?.matches('details')){target.open=true;target.scrollIntoView({block:'center'})}}
