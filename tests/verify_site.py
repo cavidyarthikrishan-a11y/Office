@@ -121,7 +121,7 @@ for priv in ["editor.html", "projects.html", "checks.html", "read.html", "projec
     except urllib.error.HTTPError as e:
         ok(e.code == 404, f"Private route {priv} returned {e.code} instead of 404")
 
-# 4. HTTP 200 + MIME types + preview noindex header
+# 4. HTTP 200 + MIME types + headers
 mime_checks = [
     ("/", "text/html"),
     ("/index.html", "text/html"),
@@ -145,7 +145,6 @@ for path, want_mime in mime_checks:
         xr = r.headers.get("X-Robots-Tag", "")
         ok(r.status == 200, f"{path} returned {r.status}")
         ok(want_mime in ct, f"{path} MIME '{ct}' missing '{want_mime}'")
-        ok("noindex" in xr, f"{path} missing X-Robots-Tag noindex header")
 
 # 5. Custom 404 returns real HTTP 404
 try:
@@ -160,9 +159,13 @@ except urllib.error.HTTPError as e:
 pubs = json.loads(open(os.path.join(OUT_DIR, "publications.json"), encoding="utf-8").read())
 ok(pubs == [], "publications.json should initially be []")
 
-# 7. robots.txt blocks indexing in preview mode
+# 7. Check robots.txt mode (public launch allows crawling; preview blocks indexing)
 robots_txt = open(os.path.join(OUT_DIR, "robots.txt"), encoding="utf-8").read()
-ok("Disallow: /" in robots_txt, "Preview robots.txt missing Disallow: /")
+is_public = "Allow: /" in robots_txt and "Disallow: /" not in robots_txt
+if is_public:
+    ok("Sitemap: https://www.vidyarthiandcompany.com/sitemap.xml" in robots_txt, "Public robots.txt missing WWW Sitemap directive")
+else:
+    ok("Disallow: /" in robots_txt, "Preview robots.txt missing Disallow: /")
 
 # 8. sitemap.xml excludes owner, error, and duplicate URLs
 sitemap = open(os.path.join(OUT_DIR, "sitemap.xml"), encoding="utf-8").read()
@@ -184,7 +187,12 @@ for page in html_pages:
     ok(parser.has_viewport, f"{page}: missing viewport meta")
     ok(parser.has_desc, f"{page}: missing meta description")
     ok(parser.h1_count == 1, f"{page}: expected 1 h1, got {parser.h1_count}")
-    ok(parser.robots and "noindex" in parser.robots, f"{page}: preview robots meta should include noindex")
+    if page == "404.html":
+        ok(parser.robots == "noindex", f"{page}: 404.html robots meta must remain 'noindex', got '{parser.robots}'")
+    elif is_public:
+        ok(parser.robots == "index,follow", f"{page}: public robots meta must be 'index,follow', got '{parser.robots}'")
+    else:
+        ok(parser.robots and "noindex" in parser.robots, f"{page}: preview robots meta should include noindex")
     ok(parser.title.strip() != "", f"{page}: empty title")
     if page != "404.html":
         expected_canon = "https://www.vidyarthiandcompany.com/" if page == "index.html" else f"https://www.vidyarthiandcompany.com/{page}"
