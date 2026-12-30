@@ -2,8 +2,7 @@
 """Build script for Vidyarthi and Company (Python stdlib mirror of build.mjs).
 
 Reads editable sources from ./web/ and outputs a portable static site to
-./self-host/public_html/. Private/owner pages (editor.html, projects.html,
-checks.html, read.html, projects.js) are strictly excluded from public_html.
+./self-host/public_html/.
 """
 import argparse
 import html
@@ -18,12 +17,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(ROOT, "web")
 OUT_DIR = os.path.join(ROOT, "self-host", "public_html")
 
-PRIVATE_FILES = {
-    "editor.html",
-    "projects.html",
-    "checks.html",
-    "read.html",
-    "projects.js",
+NON_PUBLIC_FILES = {
     "tools.json",
 }
 
@@ -189,16 +183,8 @@ def format_date_ist(iso_str: str) -> str:
 
 
 def build_static_site_js(source_js: str) -> str:
-    """Derive public static site.js from web/site.js (uses publications.json, removes owner code)."""
-    out = re.sub(
-        r"const \$=s=>document\.querySelector\(s\),write=\$\('#write'\)",
-        "const $=s=>document.querySelector(s)",
-        source_js,
-    )
-    out = re.sub(r"\nif\(write\)\{.*?\n\}\nif\(search", "\nif(search", out, flags=re.DOTALL)
-    out = out.replace("request('/publications')", "request('publications.json')")
-    out = re.sub(r"\n\$\('#run-checks'\)\?\.addEventListener\(.*?\);\n", "\n", out)
-    return out
+    """Return clean public site.js (reads static publications.json directly)."""
+    return source_js
 
 
 def seo_block(page_name: str) -> str:
@@ -223,7 +209,6 @@ def apply_common(page_html: str, page_name: str, mode: str) -> str:
         count=1,
     )
     page_html = page_html.replace("<!--SEO-CANONICAL-->", seo_block(page_name))
-    page_html = page_html.replace("<!--OWNER-LINK-->", "")
     page_html = re.sub(r"<header>.*?</header>", build_header(page_name, root_prefix), page_html, flags=re.DOTALL)
     page_html = re.sub(r"<footer>.*?</footer>", build_footer(root_prefix), page_html, flags=re.DOTALL)
     return page_html
@@ -365,7 +350,7 @@ def build(mode: str = "preview") -> None:
     # Build public HTML pages
     sitemap_pages = []
     for fn in sorted(os.listdir(WEB_DIR)):
-        if not fn.endswith(".html") or fn in PRIVATE_FILES:
+        if not fn.endswith(".html") or fn in NON_PUBLIC_FILES:
             continue
         content = open(os.path.join(WEB_DIR, fn), encoding="utf-8").read()
         if fn == "tools.html":

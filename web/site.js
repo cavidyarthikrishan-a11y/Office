@@ -20,46 +20,12 @@ if(search)search.oninput=show;
 window.onhashchange=()=>{if(search)search.value='';show()};
 show();
 
-const $=s=>document.querySelector(s),write=$('#write')
+const $=s=>document.querySelector(s)
 const articlePath=p=>'article-'+p.id+'-'+(p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'publication')+'.html';
 const readingTime=p=>Math.max(1,Math.ceil(p.body.trim().split(/\s+/).length/220))+' min read';
 const fmt=d=>new Date(d).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Kolkata'})
-async function request(url,opts){const r=await fetch(url,opts);if(!r.ok){let detail;try{detail=(await r.json()).error}catch{}throw Error(detail||(r.status===403?'Sign in with the site owner account.':'Unable to complete the request.'));}return r.json()}
-if(write){
- let list=[],current={},dirty=false
- const msg=$('#message'),title=$('#headline'),body=$('#copy'),kind=$('#kind'),law=$('#applicable-law')
- function select(p={}){
- current=p;title.value=p.title||'';body.value=p.body||'';kind.value=p.category||'articles';law.value=p.law||'';dirty=false;msg.textContent=''
- $('#preview').hidden=true;$('#read').hidden=!p.live;$('#withdraw').hidden=!p.live&&!p.scheduled;$('#schedule').value=p.scheduled?new Date(Date.parse(p.scheduled.date)+19800000).toISOString().slice(0,16):''
- $('#read').href=p.live?articlePath(p.live):'#'
- }
- function change(p){if(!dirty||confirm('Discard unsaved changes?')){select(p);title.focus()}}
- function render(){
- $('#saved').replaceChildren(...list.map(p=>{const a=document.createElement('button');a.textContent=(p.scheduled?'Scheduled · ':p.live?'Published · ':'Draft · ')+p.title;a.onclick=()=>change(p);return a}))
- }
- $('#new').onclick=()=>change()
- $('#backup').onclick=async()=>{try{
- const records=await request('/manage')
- const file=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),publications:records},null,2)],{type:'application/json'})
- const link=document.createElement('a'),url=URL.createObjectURL(file);link.href=url;link.download='vidyarthi-writing-backup-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
- msg.textContent='Writing backup exported. Keep this file private.'
- }catch(err){msg.textContent=err.message}}
- $('#restore').onclick=async()=>{try{const file=$('#restore-file').files[0];if(!file||file.size>2000000)throw Error('Choose a writing backup JSON under 2 MB.');const backup=JSON.parse(await file.text());if(!Array.isArray(backup.publications)||!backup.publications.length)throw Error('No publications in this backup.');if(!confirm('Import entries as new private drafts without overwriting existing work?'))return;const rows=backup.publications.map(({title,body,category,law})=>({title,body,category,law}));const restored=await request('/manage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'restore',records:rows})});list=await request('/manage');render();msg.textContent=restored.count+' draft(s) imported.';$('#restore-file').value=''}catch(err){msg.textContent=err.message}}
- write.oninput=()=>{dirty=true;msg.textContent='Unsaved changes';$('#preview').hidden=true}
- window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
- $('#peek').onclick=()=>{$('#preview h2').textContent=title.value;$('.prose').textContent=body.value;$('#preview').hidden=false;$('#preview').scrollIntoView()}
- write.onsubmit=async e=>{
- e.preventDefault();const action=e.submitter?.value||'save'
- if(['publish','schedule'].includes(action)&&!body.value.trim()){msg.textContent='Enter the article text before publishing.';return}
- if(action==='withdraw'&&!confirm('Remove this entry from the Knowledge centre and keep the draft?'))return
- const scheduledAt=$('#schedule').value?new Date($('#schedule').value+':00+05:30').toISOString():null; if(action==='schedule'&&(!scheduledAt||Date.parse(scheduledAt)<=Date.now())){msg.textContent='Choose a future date and time (India time).';return}
- const payload=JSON.stringify({id:current.id,revision:current.revision,title:title.value,category:kind.value,body:body.value,law:law.value.trim(),action,scheduledAt})
- document.querySelectorAll('button,input,textarea,select').forEach(b=>b.disabled=true)
- try{const p=await request('/manage',{method:'POST',headers:{'Content-Type':'application/json'},body:payload});list=[p,...list.filter(x=>x.id!==p.id)];select(p);render();msg.textContent={save:'Draft saved. Published content unchanged.',publish:'Published to the Knowledge centre.',withdraw:'Unpublished. Draft saved.',schedule:'Publication scheduled (India time).'}[action]}catch(err){msg.textContent=err.message}finally{document.querySelectorAll('button,input,textarea,select').forEach(b=>b.disabled=false)}
- }
- request('/manage').then(rows=>{list=rows;render()}).catch(err=>msg.textContent=err.message)
-}
-if(search||$('#featured')||$('#title'))request('/publications').then(rows=>{
+async function request(url,opts){const r=await fetch(url,opts);if(!r.ok){let detail;try{detail=(await r.json()).error}catch{}throw Error(detail||'Unable to complete the request.');}return r.json()}
+if(search||$('#featured')||$('#title'))request('publications.json').then(rows=>{
  rows.sort((a,b)=>b.date.localeCompare(a.date))
  if($('#title')){
  const id=location.pathname.match(/article-([0-9a-f-]{36})-/)?.[1]||new URLSearchParams(location.search).get('id');const p=rows.find(x=>x.id===id)
@@ -79,7 +45,6 @@ if(search||$('#featured')||$('#title'))request('/publications').then(rows=>{
 }).catch(()=>{if($('#title'))$('#title').textContent=$('#title').textContent==='Loading publication…'?'Unable to load the article. Please refresh.':$('#title').textContent})
 const navWidth=matchMedia('(min-width:1251px)')
 navWidth.addEventListener('change',()=>{if(nav.classList.contains('open'))menu.click()})
-document.querySelector('#saved')?.addEventListener('click',e=>{if(e.target.closest('button'))e.currentTarget.closest('details').open=false})
 const drops=[...document.querySelectorAll('#nav details')]
 const hoverCapable=matchMedia('(hover: hover) and (pointer: fine)')
 for(const drop of drops){
@@ -125,7 +90,6 @@ $('#calendar-filter')?.addEventListener('change',e=>{for(const x of document.que
 if($('#tool-filters')&&document.querySelector('#tool-list [data-category]')){const cat=$('#tool-category'),q=$('#tool-search'),items=[...document.querySelectorAll('#tool-list [data-category]')];cat.replaceChildren(new Option('All categories',''),...[...new Set(items.map(x=>x.dataset.category))].map(x=>new Option(x,x)));const f=()=>{let count=0;for(const x of items){x.hidden=(!!cat.value&&x.dataset.category!==cat.value)||!x.textContent.toLowerCase().includes(q.value.trim().toLowerCase());count+=!x.hidden}$('#tool-empty').hidden=!!count};q.oninput=cat.onchange=f}else if($('#tool-filters')){$('#tool-filters').hidden=true}
 $('#print-article')?.addEventListener('click',()=>window.print());
 $('#share-article')?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);$('#share-status').textContent='Link copied.'}}catch{$('#share-status').textContent='Copy the URL from your address bar.'}});
-$('#run-checks')?.addEventListener('click',async()=>{const button=$('#run-checks'),out=$('#check-results');button.disabled=true;out.replaceChildren();const paths=['index.html','firm.html','team.html','practice.html','accounting-reporting.html','income-tax.html','gst-indirect-tax.html','internal-audit-controls.html','business-advisory.html','insights.html','faq.html','compliance-calendar.html','resources.html','tools.html','tools.html?tool=pdf-toolkit','contact.html','privacy.html','editor.html','projects.html','site.css','site.js','phone-metadata.js','krishan-kant-vidyarthi.webp','robots.txt','sitemap.xml'];let ok=0;for(const path of paths){const li=document.createElement('li');try{const r=await fetch(path,{method:'HEAD',cache:'no-store'});li.textContent=path+' — '+r.status;ok+=r.ok}catch{li.textContent=path+' — unavailable'}out.append(li)}$('#checks-status').textContent=ok+' of '+paths.length+' checks returned success. This does not test external links or email delivery.';button.disabled=false});
 
 // Progressive visual enhancement: content is visible without JavaScript.
 (()=>{

@@ -24,7 +24,7 @@ const $=s=>document.querySelector(s)
 const articlePath=p=>'article-'+p.id+'-'+(p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'publication')+'.html';
 const readingTime=p=>Math.max(1,Math.ceil(p.body.trim().split(/\s+/).length/220))+' min read';
 const fmt=d=>new Date(d).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Kolkata'})
-async function request(url,opts){const r=await fetch(url,opts);if(!r.ok){let detail;try{detail=(await r.json()).error}catch{}throw Error(detail||(r.status===403?'Sign in with the site owner account.':'Unable to complete the request.'));}return r.json()}
+async function request(url,opts){const r=await fetch(url,opts);if(!r.ok){let detail;try{detail=(await r.json()).error}catch{}throw Error(detail||'Unable to complete the request.');}return r.json()}
 if(search||$('#featured')||$('#title'))request('publications.json').then(rows=>{
  rows.sort((a,b)=>b.date.localeCompare(a.date))
  if($('#title')){
@@ -45,7 +45,6 @@ if(search||$('#featured')||$('#title'))request('publications.json').then(rows=>{
 }).catch(()=>{if($('#title'))$('#title').textContent=$('#title').textContent==='Loading publication…'?'Unable to load the article. Please refresh.':$('#title').textContent})
 const navWidth=matchMedia('(min-width:1251px)')
 navWidth.addEventListener('change',()=>{if(nav.classList.contains('open'))menu.click()})
-document.querySelector('#saved')?.addEventListener('click',e=>{if(e.target.closest('button'))e.currentTarget.closest('details').open=false})
 const drops=[...document.querySelectorAll('#nav details')]
 const hoverCapable=matchMedia('(hover: hover) and (pointer: fine)')
 for(const drop of drops){
