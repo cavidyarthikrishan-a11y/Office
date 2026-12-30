@@ -20,12 +20,7 @@ if (!['preview', 'public'].includes(MODE)) {
   process.exit(1);
 }
 
-const PRIVATE_FILES = new Set([
-  'editor.html',
-  'projects.html',
-  'checks.html',
-  'read.html',
-  'projects.js',
+const NON_PUBLIC_FILES = new Set([
   'tools.json',
 ]);
 
@@ -153,11 +148,7 @@ const readingTime = body => `${Math.max(1, Math.ceil(body.trim().split(/\s+/).fi
 const fmtDate = d => new Date(d).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' });
 
 function buildStaticSiteJs(sourceJs) {
-  return sourceJs
-    .replace("const $=s=>document.querySelector(s),write=$('#write')", 'const $=s=>document.querySelector(s)')
-    .replace(/\nif\(write\)\{[\s\S]*?\n\}\nif\(search/, '\nif(search')
-    .replace("request('/publications')", "request('publications.json')")
-    .replace(/\n\$\('#run-checks'\)\?\.addEventListener\(.*?\);\n/, '\n');
+  return sourceJs;
 }
 
 function seoBlock(pageName) {
@@ -176,7 +167,6 @@ function applyCommon(html, pageName) {
   return html
     .replace(/<meta name="robots" content="[^"]*">/, `<meta name="robots" content="${robots}">`)
     .replace('<!--SEO-CANONICAL-->', seoBlock(pageName))
-    .replace('<!--OWNER-LINK-->', '')
     .replace(/<header>[\s\S]*?<\/header>/, buildHeader(pageName, rootPrefix))
     .replace(/<footer>[\s\S]*?<\/footer>/, buildFooter(rootPrefix));
 }
@@ -214,7 +204,7 @@ const toolListHtml = tools.map(t =>
 
 const sitemapUrls = [];
 for (const fn of fs.readdirSync(WEB_DIR).sort()) {
-  if (!fn.endsWith('.html') || PRIVATE_FILES.has(fn)) continue;
+  if (!fn.endsWith('.html') || NON_PUBLIC_FILES.has(fn)) continue;
   let content = fs.readFileSync(path.join(WEB_DIR, fn), 'utf8');
   if (fn === 'tools.html') content = content.replace('<!--TOOLS-->', toolListHtml);
   fs.writeFileSync(path.join(OUT_DIR, fn), applyCommon(content, fn), 'utf8');

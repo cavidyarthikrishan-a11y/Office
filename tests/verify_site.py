@@ -76,19 +76,32 @@ class LinkParser(html.parser.HTMLParser):
             self.title += data
 
 
-# 1. Exact SHA-256 preservation of reference binary/CSS/JS/metadata assets
+# 1. Exact SHA-256 preservation of unchanged reference binary/JS/metadata assets
 for fn in [
     "accounting-desk.webp",
     "krishan-kant-vidyarthi.webp",
     "pdf-offline.zip",
     "libphonenumber-license.txt",
     "phone-metadata.js",
-    "site.css",
     "tax-calculator.js",
 ]:
     h_ref = hashlib.sha256(open(os.path.join(REF_DIR, fn), "rb").read()).hexdigest()
     h_out = hashlib.sha256(open(os.path.join(OUT_DIR, fn), "rb").read()).hexdigest()
     ok(h_ref == h_out, f"Asset hash mismatch for {fn}")
+
+# Ensure built site.css/site.js match web/ source and contain zero owner/CMS code
+WEB_DIR = r"c:\Users\Dell\Downloads\Web\web"
+for fn in ["site.css", "site.js"]:
+    ok(
+        open(os.path.join(WEB_DIR, fn), "rb").read() == open(os.path.join(OUT_DIR, fn), "rb").read(),
+        f"Built {fn} does not match web/{fn}",
+    )
+site_js_txt = open(os.path.join(OUT_DIR, "site.js"), encoding="utf-8").read()
+for banned_js in ["/manage", "/__owner", "/projects", "/publications", "if(write)", "#run-checks", "#saved", "vc_session"]:
+    ok(banned_js not in site_js_txt, f"site.js contains forbidden CMS/auth string '{banned_js}'")
+site_css_txt = open(os.path.join(OUT_DIR, "site.css"), encoding="utf-8").read()
+for banned_css in [".editlink", "#saved", ".restore-label"]:
+    ok(banned_css not in site_css_txt, f"site.css contains obsolete CMS selector '{banned_css}'")
 
 # 2. pdf-offline.zip internal integrity
 with zipfile.ZipFile(os.path.join(OUT_DIR, "pdf-offline.zip")) as zf:
@@ -98,7 +111,9 @@ with zipfile.ZipFile(os.path.join(OUT_DIR, "pdf-offline.zip")) as zf:
     for expected in ["PDF_TOOL.html", "pdf-lib-LICENSE.txt", "PDF.js-LICENSE.txt", "README.txt"]:
         ok(expected in names, f"Missing {expected} inside pdf-offline.zip")
 
-# 3. Private files must NOT be exposed
+# 3. Removed owner/CMS files must NOT exist anywhere in web/ or public_html/ or return 200
+for priv in ["editor.html", "projects.html", "checks.html", "read.html", "projects.js"]:
+    ok(not os.path.exists(os.path.join(WEB_DIR, priv)), f"Removed owner file still in web/: {priv}")
 for priv in ["editor.html", "projects.html", "checks.html", "read.html", "projects.js", "tools.json"]:
     ok(not os.path.exists(os.path.join(OUT_DIR, priv)), f"Private file present in public_html: {priv}")
     try:
