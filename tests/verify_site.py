@@ -83,15 +83,14 @@ for fn in [
     "pdf-offline.zip",
     "libphonenumber-license.txt",
     "phone-metadata.js",
-    "tax-calculator.js",
 ]:
     h_ref = hashlib.sha256(open(os.path.join(REF_DIR, fn), "rb").read()).hexdigest()
     h_out = hashlib.sha256(open(os.path.join(OUT_DIR, fn), "rb").read()).hexdigest()
     ok(h_ref == h_out, f"Asset hash mismatch for {fn}")
 
-# Ensure built site.css/site.js match web/ source and contain zero owner/CMS code
+# Ensure built site.css/site.js/tax-calculator.js match web/ source and contain zero owner/CMS code
 WEB_DIR = r"c:\Users\Dell\Downloads\Web\web"
-for fn in ["site.css", "site.js"]:
+for fn in ["site.css", "site.js", "tax-calculator.js"]:
     ok(
         open(os.path.join(WEB_DIR, fn), "rb").read() == open(os.path.join(OUT_DIR, fn), "rb").read(),
         f"Built {fn} does not match web/{fn}",
