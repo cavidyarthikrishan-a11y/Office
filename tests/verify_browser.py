@@ -365,14 +365,25 @@ def main():
             const r50_in = mod.calculateTax({ salary: 5075000, other: 0, oldDeductions: 0, age: 'under60', year: '2026-27' });
             const r50_out = mod.calculateTax({ salary: 5075010, other: 0, oldDeductions: 0, age: 'under60', year: '2026-27' });
             const r_sr = mod.calculateTax({ salary: 500000, other: 0, oldDeductions: 0, age: '80plus', year: '2026-27' });
+            // Regression: gross salary 60,000, old salary exemption 20,000, other income 600,000 -> old std ded 40,000, tax 33,800
+            const r_ex = mod.calculateTax({ salary: 60000, oldSalaryExemptions: 20000, other: 600000, oldDeductions: 0, newDeductions: 0, age: 'under60', year: '2025-26' });
+            // Separate new regime salary exemption & deduction test
+            const r_new_ded = mod.calculateTax({ salary: 1600000, newSalaryExemptions: 25000, newDeductions: 100000, other: 0, age: 'under60', year: '2026-27' });
             const adv = mod.advanceSchedule(100000, 20000, 'under60', '2026-27');
-            const adv_low = mod.advanceSchedule(29999, 20000, 'under60', '2026-27');
+            const adv_hist = mod.advanceSchedule(100000, 20000, 'under60', '2025-26');
+            const adv_round = mod.advanceSchedule(100000, 19994, 'under60', '2026-27');
+            const adv_low = mod.advanceSchedule(29990, 20000, 'under60', '2026-27');
+            const adv_round_low = mod.advanceSchedule(29994, 20000, 'under60', '2026-27');
             const adv_10k = mod.advanceSchedule(30000, 20000, 'under60', '2026-27');
             const adv_sr = mod.advanceSchedule(100000, 0, '60to79', '2026-27');
             let negErr = false;
             try { mod.calculateTax({ salary: -1, other: 0, oldDeductions: 0, age: 'under60', year: '2026-27' }); } catch { negErr = true; }
             let dedErr = false;
             try { mod.calculateTax({ salary: 500000, other: 0, oldDeductions: 460000, age: 'under60', year: '2026-27' }); } catch { dedErr = true; }
+            let salExErr = false;
+            try { mod.calculateTax({ salary: 60000, oldSalaryExemptions: 70000, other: 0, age: 'under60', year: '2026-27' }); } catch { salExErr = true; }
+            let newDedErr = false;
+            try { mod.calculateTax({ salary: 100000, newSalaryExemptions: 10000, newDeductions: 20000, other: 0, age: 'under60', year: '2026-27' }); } catch { newDedErr = true; }
             return {
                 title: document.title,
                 h1: document.querySelector('main h1').textContent,
@@ -384,12 +395,20 @@ def main():
                 r50_in_ok: r50_in.modern !== null && r50_in.old === null,
                 r50_out_null: r50_out.modern === null,
                 r_sr_old_tax: r_sr.old.tax,
+                r_ex_std: r_ex.old.standard,
+                r_ex_inc: r_ex.old.income,
+                r_ex_total: r_ex.old.total,
+                r_new_ded_inc: r_new_ded.modern.income,
                 adv_cum: adv.rows.map(x => x.cumulative),
-                adv_low_empty: adv_low.rows.length === 0,
+                adv_hist_flag: adv_hist.historical === true && adv.historical === false,
+                adv_round_net: adv_round.net,
+                adv_low_empty: adv_low.rows.length === 0 && adv_low.net === 9990 && adv_round_low.rows.length === 0 && adv_round_low.net === 9990,
                 adv_10k_rows: adv_10k.rows.length,
                 adv_sr_exempt: adv_sr.rows.length === 0 && adv_sr.reason.includes('60 or above'),
                 negErr,
                 dedErr,
+                salExErr,
+                newDedErr,
             };
         })()""", await_promise=True)
         ok(base_calc["h1"] == "Income Tax Calculator", f"Unexpected calc h1: {base_calc['h1']}")
@@ -400,12 +419,18 @@ def main():
         ok(base_calc["r50_in_ok"], "₹50L boundary failed (new=50L in-scope, old=50.25L out-of-scope)")
         ok(base_calc["r50_out_null"], "Above ₹50L should return null")
         ok(base_calc["r_sr_old_tax"] == 0, "80+ resident old regime ₹5L should have ₹0 tax")
+        ok(base_calc["r_ex_std"] == 40000 and base_calc["r_ex_inc"] == 600000 and base_calc["r_ex_total"] == 33800, f"Salary exemption regression failed: std={base_calc['r_ex_std']}, inc={base_calc['r_ex_inc']}, total={base_calc['r_ex_total']}")
+        ok(base_calc["r_new_ded_inc"] == 1400000, f"New regime exemption+deduction mismatch: {base_calc['r_new_ded_inc']}")
         ok(base_calc["adv_cum"] == [12000, 36000, 60000, 80000], f"Advance schedule cumulative mismatch: {base_calc['adv_cum']}")
+        ok(base_calc["adv_hist_flag"], "FY 2025-26 historical flag mismatch")
+        ok(base_calc["adv_round_net"] == 80010, f"Sec 288B rounding mismatch: {base_calc['adv_round_net']}")
         ok(base_calc["adv_low_empty"], "Net < ₹10,000 should skip advance instalments")
         ok(base_calc["adv_10k_rows"] == 4, "Net == ₹10,000 should produce 4 advance instalments")
         ok(base_calc["adv_sr_exempt"], "Senior citizen advance exemption missing")
         ok(base_calc["negErr"], "Negative salary should throw")
         ok(base_calc["dedErr"], "Excessive old regime deductions should throw")
+        ok(base_calc["salExErr"], "Salary exemption > gross salary should throw")
+        ok(base_calc["newDedErr"], "Excessive new regime deductions should throw")
 
         # Test UI submit, stale hide on edit, reset, and advance mode URL
         ws.goto(f"{BASE}/tax-calculator.html?mode=advance")
@@ -413,9 +438,13 @@ def main():
             const form = document.querySelector('#tax-form');
             const out = document.querySelector('#tax-results');
             form.elements.salary.value = '1500000';
-            form.elements.credits.value = '20000';
+            form.elements.oldCredits.value = '10000';
+            form.elements.newCredits.value = '20000';
             form.querySelector('button[type="submit"]').click();
-            const shown = !out.hidden && out.textContent.includes('₹97,500') && out.textContent.includes('Advance tax estimate');
+            const shown = !out.hidden && out.textContent.includes('₹97,500') && out.textContent.includes('Advance tax estimate') && out.textContent.includes('₹77,500');
+            form.elements.year.value = '2025-26';
+            form.querySelector('button[type="submit"]').click();
+            const histShown = out.textContent.includes('Historical schedule (FY 2025–26)');
             form.elements.salary.dispatchEvent(new Event('input', { bubbles: true }));
             const hiddenAfterEdit = out.hidden;
             form.querySelector('button[type="submit"]').click();
@@ -427,6 +456,7 @@ def main():
                 crumb: document.querySelector('main [aria-current="page"]').textContent,
                 h2: document.querySelector('main .document-section h2').textContent,
                 shown,
+                histShown,
                 hiddenAfterEdit,
                 hiddenAfterReset,
             };
@@ -435,10 +465,11 @@ def main():
         ok(adv_ui["h1"] == "Advance Tax Calculator", "Advance h1 mismatch")
         ok(adv_ui["crumb"] == "Advance Tax Calculator", "Advance breadcrumb mismatch")
         ok(adv_ui["h2"] == "Estimate advance tax instalments", "Advance h2 mismatch")
-        ok(adv_ui["shown"], "Calculator UI submit did not render ₹97,500 / advance estimate")
+        ok(adv_ui["shown"], "Calculator UI submit did not render ₹97,500 / new regime net ₹77,500")
+        ok(adv_ui["histShown"], "FY 2025-26 historical schedule notice did not render")
         ok(adv_ui["hiddenAfterEdit"], "Editing form should hide stale results")
         ok(adv_ui["hiddenAfterReset"], "Reset should hide results")
-        ws.eval("(() => { const f=document.querySelector('#tax-form'); f.elements.salary.value='1500000'; f.elements.credits.value='20000'; f.querySelector('button[type=\"submit\"]').click(); })()")
+        ws.eval("(() => { const f=document.querySelector('#tax-form'); f.elements.year.value='2026-27'; f.elements.salary.value='1500000'; f.elements.oldCredits.value='10000'; f.elements.newCredits.value='20000'; f.querySelector('button[type=\"submit\"]').click(); })()")
         ws.screenshot("calculator_1440.png")
 
         # ── 4. Insights tabs, search, empty states ───────────────────────────────
