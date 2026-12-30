@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build script for Vidyarthi and Company (Python stdlib mirror of build.mjs).
+"""Build script for Vidyarthi &amp; Company (Python stdlib mirror of build.mjs).
 
 Reads editable sources from ./web/ and outputs a portable static site to
 ./self-host/public_html/.
@@ -37,7 +37,7 @@ STATIC_ASSETS = [
 ORG_JSON_LD = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "Vidyarthi and Company",
+    "name": "Vidyarthi & Company",
     "url": f"{BASE_URL}/",
     "email": "finance@vidyarthiandcompany.com",
     "foundingDate": "2023-07",
@@ -87,7 +87,7 @@ def build_header(page_name: str, root_prefix: str = "") -> str:
 
     return (
         f'<header><a class="brand" href="{root_prefix}index.html">'
-        f'<span>Vidyarthi and Company<small>Chartered Accountants</small></span></a>'
+        f'<span>Vidyarthi &amp; Company<small>Chartered Accountants</small></span></a>'
         f'<button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>'
         f'<nav id="nav" aria-label="Main">'
         f'{link("index.html", "Home")}'
@@ -125,10 +125,10 @@ def build_header(page_name: str, root_prefix: str = "") -> str:
 def build_footer(root_prefix: str = "") -> str:
     return (
         f'<footer><div class="footer-columns">'
-        f'<div><h3>Vidyarthi and Company</h3><p>Chartered Accountants</p>'
-        f'<p class="firm-registration" data-firm-field="frn" hidden>FRN: <span data-firm-value></span></p>'
+        f'<div><h3>Vidyarthi &amp; Company</h3><p>Chartered Accountants</p>'
+        f'<p class="firm-registration" data-firm-field="frn">FRN: <span data-firm-value>034904C</span></p>'
         f'<p class="firm-registration">Founder: CA Krishan Kant Vidyarthi'
-        f'<span data-firm-field="membership" hidden>, M. No. <span data-firm-value></span></span></p>'
+        f'<span data-firm-field="membership">, M. No. <span data-firm-value>470237</span></span></p>'
         f'<p class="firm-registration" data-firm-field="phone" hidden>Phone: <a data-firm-value></a></p>'
         f'<div class="footer-addresses">'
         f'<address><strong>Rampur · Registered office</strong><br>'
@@ -250,9 +250,9 @@ def render_tool_detail(tools_template: str, tool: dict, mode: str) -> str:
     out = tools_template.replace("<!--TOOLS-->", detail_html)
     esc_name = html.escape(tool["name"])
     esc_desc = html.escape(tool["description"])
-    out = re.sub(r"<title>.*?</title>", f"<title>{esc_name} | Vidyarthi and Company</title>", out, count=1)
+    out = re.sub(r"<title>.*?</title>", f"<title>{esc_name} | Vidyarthi &amp; Company</title>", out, count=1)
     out = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{esc_desc}">', out, count=1)
-    out = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{esc_name} | Vidyarthi and Company">', out, count=1)
+    out = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{esc_name} | Vidyarthi &amp; Company">', out, count=1)
     out = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{esc_desc}">', out, count=1)
     return apply_common(out, f"{tool['slug']}.html", mode)
 
@@ -284,14 +284,14 @@ def render_publication_page(pub: dict, all_pubs: list, mode: str) -> str:
         f'<meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<meta name="description" content="{desc}">'
         f'<meta name="robots" content="{robots_val}">'
-        f'<title>{title} | Vidyarthi and Company</title>'
+        f'<title>{title} | Vidyarthi &amp; Company</title>'
         f'<link rel="stylesheet" href="site.css"><script defer src="site.js"></script>'
         f'<meta property="og:type" content="article">'
-        f'<meta property="og:title" content="{title} | Vidyarthi and Company">'
+        f'<meta property="og:title" content="{title} | Vidyarthi &amp; Company">'
         f'<meta property="og:description" content="{desc}">'
         f'<meta property="og:image" content="{BASE_URL}/accounting-desk.webp">'
         f'<meta property="og:image:alt" content="Accounting desk with laptop, calculator and ledger">'
-        f'<meta property="og:site_name" content="Vidyarthi and Company">'
+        f'<meta property="og:site_name" content="Vidyarthi &amp; Company">'
         f'<meta name="twitter:card" content="summary">'
         f'<link rel="icon" href="favicon.svg" type="image/svg+xml">'
         f'<link rel="icon" href="favicon.ico" sizes="32x32">'
@@ -423,7 +423,7 @@ def build(mode: str = "preview") -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Build Vidyarthi and Company static site.")
+    parser = argparse.ArgumentParser(description="Build Vidyarthi &amp; Company static site.")
     parser.add_argument("--mode", choices=["preview", "public"], default="preview")
     args = parser.parse_args()
     build(args.mode)

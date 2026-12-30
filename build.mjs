@@ -49,7 +49,7 @@ const CURRENT_MAP = {
 const ORG_JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Vidyarthi and Company',
+  name: 'Vidyarthi & Company',
   url: `${BASE_URL}/`,
   email: 'finance@vidyarthiandcompany.com',
   foundingDate: '2023-07',
@@ -80,7 +80,7 @@ function buildHeader(pageName, rootPrefix = '') {
   const link = (href, label) => `<a href="${rootPrefix}${href}"${activeTarget === href ? ' aria-current="page"' : ''}>${label}</a>`;
   return (
     `<header><a class="brand" href="${rootPrefix}index.html">` +
-    `<span>Vidyarthi and Company<small>Chartered Accountants</small></span></a>` +
+    `<span>Vidyarthi &amp; Company<small>Chartered Accountants</small></span></a>` +
     `<button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>` +
     `<nav id="nav" aria-label="Main">` +
     `${link('index.html', 'Home')}` +
@@ -113,9 +113,9 @@ function buildHeader(pageName, rootPrefix = '') {
 function buildFooter(rootPrefix = '') {
   return (
     `<footer><div class="footer-columns">` +
-    `<div><h3>Vidyarthi and Company</h3><p>Chartered Accountants</p>` +
-    `<p class="firm-registration" data-firm-field="frn" hidden>FRN: <span data-firm-value></span></p>` +
-    `<p class="firm-registration">Founder: CA Krishan Kant Vidyarthi<span data-firm-field="membership" hidden>, M. No. <span data-firm-value></span></span></p>` +
+    `<div><h3>Vidyarthi &amp; Company</h3><p>Chartered Accountants</p>` +
+    `<p class="firm-registration" data-firm-field="frn">FRN: <span data-firm-value>034904C</span></p>` +
+    `<p class="firm-registration">Founder: CA Krishan Kant Vidyarthi<span data-firm-field="membership">, M. No. <span data-firm-value>470237</span></span></p>` +
     `<p class="firm-registration" data-firm-field="phone" hidden>Phone: <a data-firm-value></a></p>` +
     `<div class="footer-addresses">` +
     `<address><strong>Rampur · Registered office</strong><br>C-20, The Himmat Estate Colony, Behind Aadharshila Public School, Dibdiba, Rampur – 244921, Uttar Pradesh, India</address>` +
@@ -228,9 +228,9 @@ for (const t of tools) {
     `<a class="btn" href="${esc(t.file)}" download>Download ZIP (${esc(t.sizeMB)} MB)</a></article>`;
   const out = toolsTpl
     .replace('<!--TOOLS-->', detail)
-    .replace(/<title>.*?<\/title>/, `<title>${esc(t.name)} | Vidyarthi and Company</title>`)
+    .replace(/<title>.*?<\/title>/, `<title>${esc(t.name)} | Vidyarthi &amp; Company</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(t.description)}">`)
-    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(t.name)} | Vidyarthi and Company">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(t.name)} | Vidyarthi &amp; Company">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(t.description)}">`);
   const pageName = `${t.slug}.html`;
   fs.writeFileSync(path.join(OUT_DIR, pageName), applyCommon(out, pageName), 'utf8');
@@ -253,10 +253,10 @@ for (const pub of sortedPubs) {
   const doc =
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<meta name="description" content="${esc(pub.body.trim().slice(0, 160))}"><meta name="robots" content="${robots}">` +
-    `<title>${esc(pub.title)} | Vidyarthi and Company</title><link rel="stylesheet" href="site.css"><script defer src="site.js"></script>` +
-    `<meta property="og:type" content="article"><meta property="og:title" content="${esc(pub.title)} | Vidyarthi and Company">` +
+    `<title>${esc(pub.title)} | Vidyarthi &amp; Company</title><link rel="stylesheet" href="site.css"><script defer src="site.js"></script>` +
+    `<meta property="og:type" content="article"><meta property="og:title" content="${esc(pub.title)} | Vidyarthi &amp; Company">` +
     `<meta property="og:description" content="${esc(pub.body.trim().slice(0, 160))}">` +
-    `<meta property="og:image" content="${BASE_URL}/accounting-desk.webp"><meta property="og:site_name" content="Vidyarthi and Company">` +
+    `<meta property="og:image" content="${BASE_URL}/accounting-desk.webp"><meta property="og:site_name" content="Vidyarthi &amp; Company">` +
     `<meta name="twitter:card" content="summary">` +
     `<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="32x32">` +
     `<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"></head>` +
