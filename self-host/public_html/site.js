@@ -30,7 +30,7 @@ if(search||$('#featured')||$('#title'))request('publications.json').then(rows=>{
  if($('#title')){
  const id=location.pathname.match(/article-([0-9a-f-]{36})-/)?.[1]||new URLSearchParams(location.search).get('id');const p=rows.find(x=>x.id===id)
  $('#title').textContent=p?.title||'This publication is unavailable.'
- if(p){document.title=p.title+' | Vidyarthi and Company';$('#date').textContent='CA Krishan Kant Vidyarthi · '+fmt(p.date)+' · '+readingTime(p);$('.prose').textContent=p.body;const related=rows.filter(x=>x.id!==p.id&&x.category===p.category).slice(0,3);$('#related').replaceChildren(...related.map(x=>{const a=document.createElement('a');a.href=articlePath(x);a.textContent=x.title;return a}));$('#related').hidden=!related.length}
+ if(p){document.title=p.title+' | Vidyarthi & Company';$('#date').textContent='CA Krishan Kant Vidyarthi · '+fmt(p.date)+' · '+readingTime(p);$('.prose').textContent=p.body;const related=rows.filter(x=>x.id!==p.id&&x.category===p.category).slice(0,3);$('#related').replaceChildren(...related.map(x=>{const a=document.createElement('a');a.href=articlePath(x);a.textContent=x.title;return a}));$('#related').hidden=!related.length}
  return}
  for(const p of rows.reverse()){
  const target=search?document.getElementById(p.category):$('#featured')
@@ -38,7 +38,7 @@ if(search||$('#featured')||$('#title'))request('publications.json').then(rows=>{
  const a=document.createElement('article');a.className='publication-card';a.dataset.category=p.category;
  const spec={articles:['Articles','M6 3h9l4 4v14H6zM15 3v5h4M9 12h7m-7 4h7'],posts:['Posts','M4 4h16v13H9l-5 4zM8 9h8m-8 4h5'],'case-law':['Case law','m10 4 5 5-3 3-5-5zM15 9l6 6m-13 5h13M4 8l5 5'],updates:['Updates','M6 16V9a6 6 0 0 1 12 0v7l2 2H4zM10 21h4']}[p.category]||['Articles','M6 3h9l4 4v14H6z'];
  a.innerHTML='<div class="category-strip"><svg class="category-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+spec[1]+'"/></svg><span>'+spec[0]+'</span></div><div class="publication-body"><small></small><h3></h3><p></p><span class="law-tag"></span><p class="law-note">Read with the law as applicable on the date of publication.</p><a class="publication-link">Read publication</a></div>';
- a.querySelector('small').textContent=fmt(p.date)+' · Vidyarthi and Company · '+readingTime(p);a.querySelector('h3').textContent=p.title;a.querySelector('.publication-body>p').textContent=p.body.slice(0,150)+(p.body.length>150?'…':'');const law=typeof p.law==='string'&&!p.law.includes('[')?p.law.trim():'';a.querySelector('.law-tag').textContent=law;a.querySelector('.law-tag').hidden=!law;a.querySelector('.law-note').hidden=!law;a.querySelector('.publication-link').href=articlePath(p);target.prepend(a)
+ a.querySelector('small').textContent=fmt(p.date)+' · Vidyarthi & Company · '+readingTime(p);a.querySelector('h3').textContent=p.title;a.querySelector('.publication-body>p').textContent=p.body.slice(0,150)+(p.body.length>150?'…':'');const law=typeof p.law==='string'&&!p.law.includes('[')?p.law.trim():'';a.querySelector('.law-tag').textContent=law;a.querySelector('.law-tag').hidden=!law;a.querySelector('.law-note').hidden=!law;a.querySelector('.publication-link').href=articlePath(p);target.prepend(a)
  if(!search&&target.children.length>3)target.lastElementChild.remove()
  }
  if(search)show()
@@ -136,7 +136,7 @@ document.querySelectorAll('.map-load').forEach(button=>button.addEventListener('
 
 // Owner-editable factual fields. Leave unknown values empty until verified.
 const firmDetails = {
- frn: '', membership: '', phone: '', memberSince: '', articleship: '',
+ frn: '034904C', membership: '470237', phone: '', memberSince: '', articleship: '',
  bcom: '', intermediate: '', highSchool: '', calendarReviewed: ''
 };
 for(const element of document.querySelectorAll('[data-firm-field]')){

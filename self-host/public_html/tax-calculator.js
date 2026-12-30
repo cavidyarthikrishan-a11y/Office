@@ -119,7 +119,7 @@ if (typeof document !== 'undefined') {
   const form = document.querySelector('#tax-form');
   if (form) {
     if (new URLSearchParams(location.search).get('mode') === 'advance') {
-      document.title = 'Advance Tax Calculator | Vidyarthi and Company';
+      document.title = 'Advance Tax Calculator | Vidyarthi & Company';
       document.querySelector('main h1').textContent = 'Advance Tax Calculator';
       document.querySelector('main [aria-current="page"]').textContent = 'Advance Tax Calculator';
       document.querySelector('main .document-section h2').textContent = 'Estimate advance tax instalments';

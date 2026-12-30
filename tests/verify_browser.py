@@ -313,6 +313,9 @@ def main():
                 practiceCount: document.querySelectorAll('#areas .feature-card').length,
                 featuredCount: document.querySelectorAll('#featured .publication-card').length,
                 resourceCount: document.querySelectorAll('.resource-home .feature-card').length,
+                frnVisible: document.querySelector('footer').textContent.includes('034904C') && !document.querySelector('footer [data-firm-field="frn"]').hidden,
+                memVisible: document.querySelector('footer').textContent.includes('470237') && !document.querySelector('footer [data-firm-field="membership"]').hidden,
+                phoneStillHidden: document.querySelector('footer [data-firm-field="phone"]').hidden,
             };
         })()""", await_promise=True)
         ok(scroll_test["hasProgressBar"], "Reading progress bar missing")
@@ -331,6 +334,8 @@ def main():
         ok(scroll_test["practiceCount"] == 8, f"Expected 8 practice cards, got {scroll_test['practiceCount']}")
         ok(scroll_test["featuredCount"] == 3, f"Expected 3 featured writing cards, got {scroll_test['featuredCount']}")
         ok(scroll_test["resourceCount"] == 3, f"Expected 3 knowledge & resource cards, got {scroll_test['resourceCount']}")
+        ok(scroll_test["frnVisible"] and scroll_test["memVisible"], "Confirmed FRN/M. No. should be visible in footer")
+        ok(scroll_test["phoneStillHidden"], "Unconfirmed phone field must remain hidden")
 
         # Mobile 390px menu test + screenshot
         ws.viewport(390, 844)
@@ -475,7 +480,7 @@ def main():
                 hiddenAfterReset,
             };
         })()""")
-        ok(adv_ui["title"] == "Advance Tax Calculator | Vidyarthi and Company", f"Advance title mismatch: {adv_ui['title']}")
+        ok(adv_ui["title"] == "Advance Tax Calculator | Vidyarthi & Company", f"Advance title mismatch: {adv_ui['title']}")
         ok(adv_ui["h1"] == "Advance Tax Calculator", "Advance h1 mismatch")
         ok(adv_ui["crumb"] == "Advance Tax Calculator", "Advance breadcrumb mismatch")
         ok(adv_ui["h2"] == "Estimate advance tax instalments", "Advance h2 mismatch")

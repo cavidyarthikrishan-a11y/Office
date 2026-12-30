@@ -1,6 +1,6 @@
-# Vidyarthi and Company — Website Source & Static Export
+# Vidyarthi & Company — Website Source & Static Export
 
-Static, editable website for **Vidyarthi and Company, Chartered Accountants** (Rampur and Rudrapur), deployed to GitHub Pages from `self-host/public_html/`.
+Static, editable website for **Vidyarthi & Company, Chartered Accountants** (Rampur and Rudrapur), deployed to GitHub Pages from `self-host/public_html/`.
 
 ## Project structure
 
