@@ -136,6 +136,8 @@ mime_checks = [
     ("/sitemap.xml", "application/xml"),
     ("/publications.json", "application/json"),
     ("/robots.txt", "text/plain"),
+    ("/favicon.svg", "image/svg+xml"),
+    ("/favicon.ico", "image/x-icon"),
     ("/libphonenumber-license.txt", "text/plain"),
 ]
 for path, want_mime in mime_checks:
@@ -186,10 +188,15 @@ for page in html_pages:
     ok(parser.robots and "noindex" in parser.robots, f"{page}: preview robots meta should include noindex")
     ok(parser.title.strip() != "", f"{page}: empty title")
     if page != "404.html":
-        expected_canon = "https://vidyarthiandcompany.com/" if page == "index.html" else f"https://vidyarthiandcompany.com/{page}"
+        expected_canon = "https://www.vidyarthiandcompany.com/" if page == "index.html" else f"https://www.vidyarthiandcompany.com/{page}"
         ok(parser.canonical == expected_canon, f"{page}: canonical '{parser.canonical}' != '{expected_canon}'")
     else:
         ok(parser.canonical is None, "404.html should not have a canonical link")
+    if page == "tax-calculator.html":
+        for og in ("og:title", "og:description", "og:image", "og:url"):
+            ok(og in txt, f"{page}: missing {og}")
+    if page == "team.html":
+        ok('width="490" height="647"' in txt, "team.html: expected portrait dimensions 490x647")
 
     # Prohibited text checks
     for bad_term in ["Bengaluru", "Bangalore", "Bank Audit", "ChatGPT", "<!--SEO-CANONICAL-->", "<!--TOOLS-->", "<!--OWNER-LINK-->"]:

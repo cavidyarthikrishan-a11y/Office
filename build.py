@@ -12,7 +12,7 @@ import re
 import shutil
 from datetime import datetime, timezone
 
-BASE_URL = "https://vidyarthiandcompany.com"
+BASE_URL = "https://www.vidyarthiandcompany.com"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(ROOT, "web")
 OUT_DIR = os.path.join(ROOT, "self-host", "public_html")
@@ -24,6 +24,8 @@ NON_PUBLIC_FILES = {
 STATIC_ASSETS = [
     "about-firm.webp",
     "accounting-desk.webp",
+    "favicon.ico",
+    "favicon.svg",
     "krishan-kant-vidyarthi.webp",
     "pdf-offline.zip",
     "libphonenumber-license.txt",
@@ -36,7 +38,7 @@ ORG_JSON_LD = {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Vidyarthi and Company",
-    "url": f"{BASE_URL}/index.html",
+    "url": f"{BASE_URL}/",
     "email": "finance@vidyarthiandcompany.com",
     "foundingDate": "2023-07",
     "address": [
@@ -208,7 +210,12 @@ def apply_common(page_html: str, page_name: str, mode: str) -> str:
         page_html,
         count=1,
     )
-    page_html = page_html.replace("<!--SEO-CANONICAL-->", seo_block(page_name))
+    page_html = page_html.replace(
+        "<!--SEO-CANONICAL-->",
+        f'<link rel="icon" href="{root_prefix}favicon.svg" type="image/svg+xml">'
+        f'<link rel="icon" href="{root_prefix}favicon.ico" sizes="32x32">'
+        + seo_block(page_name),
+    )
     page_html = re.sub(r"<header>.*?</header>", build_header(page_name, root_prefix), page_html, flags=re.DOTALL)
     page_html = re.sub(r"<footer>.*?</footer>", build_footer(root_prefix), page_html, flags=re.DOTALL)
     return page_html
@@ -286,6 +293,8 @@ def render_publication_page(pub: dict, all_pubs: list, mode: str) -> str:
         f'<meta property="og:image:alt" content="Accounting desk with laptop, calculator and ledger">'
         f'<meta property="og:site_name" content="Vidyarthi and Company">'
         f'<meta name="twitter:card" content="summary">'
+        f'<link rel="icon" href="favicon.svg" type="image/svg+xml">'
+        f'<link rel="icon" href="favicon.ico" sizes="32x32">'
         f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">'
         f'</head><body><a class="skip-link" href="#main">Skip to main content</a>'
         f'{build_header("insights.html")}'

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(ROOT, 'web');
 const OUT_DIR = path.join(ROOT, 'self-host', 'public_html');
-const BASE_URL = 'https://vidyarthiandcompany.com';
+const BASE_URL = 'https://www.vidyarthiandcompany.com';
 
 const modeArg = process.argv.find(a => a.startsWith('--mode='));
 const MODE = modeArg ? modeArg.split('=')[1] : 'preview';
@@ -27,6 +27,8 @@ const NON_PUBLIC_FILES = new Set([
 const STATIC_ASSETS = [
   'about-firm.webp',
   'accounting-desk.webp',
+  'favicon.ico',
+  'favicon.svg',
   'krishan-kant-vidyarthi.webp',
   'pdf-offline.zip',
   'libphonenumber-license.txt',
@@ -48,7 +50,7 @@ const ORG_JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Vidyarthi and Company',
-  url: `${BASE_URL}/index.html`,
+  url: `${BASE_URL}/`,
   email: 'finance@vidyarthiandcompany.com',
   foundingDate: '2023-07',
   address: [
@@ -166,7 +168,12 @@ function applyCommon(html, pageName) {
   const robots = pageName === '404.html' ? 'noindex' : (MODE === 'public' ? 'index,follow' : 'noindex,nofollow');
   return html
     .replace(/<meta name="robots" content="[^"]*">/, `<meta name="robots" content="${robots}">`)
-    .replace('<!--SEO-CANONICAL-->', seoBlock(pageName))
+    .replace(
+      '<!--SEO-CANONICAL-->',
+      `<link rel="icon" href="${rootPrefix}favicon.svg" type="image/svg+xml">` +
+      `<link rel="icon" href="${rootPrefix}favicon.ico" sizes="32x32">` +
+      seoBlock(pageName)
+    )
     .replace(/<header>[\s\S]*?<\/header>/, buildHeader(pageName, rootPrefix))
     .replace(/<footer>[\s\S]*?<\/footer>/, buildFooter(rootPrefix));
 }
@@ -250,7 +257,9 @@ for (const pub of sortedPubs) {
     `<meta property="og:type" content="article"><meta property="og:title" content="${esc(pub.title)} | Vidyarthi and Company">` +
     `<meta property="og:description" content="${esc(pub.body.trim().slice(0, 160))}">` +
     `<meta property="og:image" content="${BASE_URL}/accounting-desk.webp"><meta property="og:site_name" content="Vidyarthi and Company">` +
-    `<meta name="twitter:card" content="summary"><link rel="canonical" href="${url}"><meta property="og:url" content="${url}"></head>` +
+    `<meta name="twitter:card" content="summary">` +
+    `<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="32x32">` +
+    `<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"></head>` +
     `<body><a class="skip-link" href="#main">Skip to main content</a>${buildHeader('insights.html')}` +
     `<main id="main" tabindex="-1"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a>` +
     `<span aria-hidden="true"> / </span><a href="insights.html">Knowledge Centre</a><span aria-hidden="true"> / </span>` +
