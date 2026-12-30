@@ -372,8 +372,14 @@ def main():
             const adv = mod.advanceSchedule(100000, 20000, 'under60', '2026-27');
             const adv_hist = mod.advanceSchedule(100000, 20000, 'under60', '2025-26');
             const adv_round = mod.advanceSchedule(100000, 19994, 'under60', '2026-27');
-            const adv_low = mod.advanceSchedule(29990, 20000, 'under60', '2026-27');
-            const adv_round_low = mod.advanceSchedule(29994, 20000, 'under60', '2026-27');
+            // Regression: single final rounding (s. 288B / s. 516) — taxable income 6,00,030 -> unrounded 33,806.24 - 23,815 = 9,991.24 -> 9,990 (NO advance tax)
+            const r_sr_round = mod.calculateTax({ salary: 0, other: 600030, oldDeductions: 0, age: 'under60', year: '2026-27' });
+            const adv_single_round = mod.advanceSchedule(r_sr_round.old.unroundedTotal, 23815, 'under60', '2026-27');
+            // Explicit threshold cases: ₹9,990, ₹9,994, ₹9,994.99, ₹9,995, ₹10,000
+            const adv_9990 = mod.advanceSchedule(29990, 20000, 'under60', '2026-27');
+            const adv_9994 = mod.advanceSchedule(29994, 20000, 'under60', '2026-27');
+            const adv_9994_99 = mod.advanceSchedule(29994.99, 20000, 'under60', '2026-27');
+            const adv_9995 = mod.advanceSchedule(29995, 20000, 'under60', '2026-27');
             const adv_10k = mod.advanceSchedule(30000, 20000, 'under60', '2026-27');
             const adv_sr = mod.advanceSchedule(100000, 0, '60to79', '2026-27');
             let negErr = false;
@@ -402,7 +408,11 @@ def main():
                 adv_cum: adv.rows.map(x => x.cumulative),
                 adv_hist_flag: adv_hist.historical === true && adv.historical === false,
                 adv_round_net: adv_round.net,
-                adv_low_empty: adv_low.rows.length === 0 && adv_low.net === 9990 && adv_round_low.rows.length === 0 && adv_round_low.net === 9990,
+                adv_single_round_ok: r_sr_round.old.unroundedTotal === 33806.24 && r_sr_round.old.total === 33810 && adv_single_round.net === 9990 && adv_single_round.rows.length === 0,
+                adv_9990_ok: adv_9990.net === 9990 && adv_9990.rows.length === 0,
+                adv_9994_ok: adv_9994.net === 9990 && adv_9994.rows.length === 0,
+                adv_9994_99_ok: adv_9994_99.net === 9990 && adv_9994_99.rows.length === 0,
+                adv_9995_ok: adv_9995.net === 10000 && adv_9995.rows.length === 4,
                 adv_10k_rows: adv_10k.rows.length,
                 adv_sr_exempt: adv_sr.rows.length === 0 && adv_sr.reason.includes('60 or above'),
                 negErr,
@@ -424,7 +434,11 @@ def main():
         ok(base_calc["adv_cum"] == [12000, 36000, 60000, 80000], f"Advance schedule cumulative mismatch: {base_calc['adv_cum']}")
         ok(base_calc["adv_hist_flag"], "FY 2025-26 historical flag mismatch")
         ok(base_calc["adv_round_net"] == 80010, f"Sec 288B rounding mismatch: {base_calc['adv_round_net']}")
-        ok(base_calc["adv_low_empty"], "Net < ₹10,000 should skip advance instalments")
+        ok(base_calc["adv_single_round_ok"], "Single final rounding regression failed (600030 -> 33806.24 - 23815 -> 9990, no advance tax)")
+        ok(base_calc["adv_9990_ok"], "Threshold ₹9,990 should skip advance tax")
+        ok(base_calc["adv_9994_ok"], "Threshold ₹9,994 should round to ₹9,990 and skip advance tax")
+        ok(base_calc["adv_9994_99_ok"], "Threshold ₹9,994.99 should ignore paise, round to ₹9,990 and skip advance tax")
+        ok(base_calc["adv_9995_ok"], "Threshold ₹9,995 should round to ₹10,000 and produce 4 instalments")
         ok(base_calc["adv_10k_rows"] == 4, "Net == ₹10,000 should produce 4 advance instalments")
         ok(base_calc["adv_sr_exempt"], "Senior citizen advance exemption missing")
         ok(base_calc["negErr"], "Negative salary should throw")

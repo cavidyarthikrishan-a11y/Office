@@ -1,13 +1,19 @@
 // Resident individuals with ordinary income only. Amounts are in rupees.
 // Statutory references: Income-tax Act, 1961 (FY 2025-26 / AY 2026-27; incl. ss. 10, 16(ia), 87A, 115BAC, 207-211, 234A-234C, 288A, 288B),
-// Income-tax Act, 2025 (Tax year 2026-27 onwards), Finance Act, 2025, and Finance Act, 2026.
-const round10 = n => Math.round(n / 10) * 10;
+// Income-tax Act, 2025 (Tax year 2026-27 onwards; incl. s. 516 rounding), Finance Act, 2025, and Finance Act, 2026.
+const round10 = n => {
+  const paiseDropped = Math.floor(Math.round(n * 100) / 100);
+  const rem = paiseDropped % 10;
+  return rem >= 5 ? paiseDropped + (10 - rem) : paiseDropped - rem;
+};
 const isRupee = n => Number.isSafeInteger(n) && n >= 0 && n <= 100000000;
+const isMoney = n => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100000000;
 
 export function advanceSchedule(annualTax, credits, age, year) {
-  if (!isRupee(annualTax) || !isRupee(credits)) throw Error('Enter valid TDS/TCS credits.');
+  if (!isMoney(annualTax) || !isRupee(credits)) throw Error('Enter valid TDS/TCS credits.');
   const historical = year === '2025-26';
-  const net = Math.max(0, round10(annualTax - credits));
+  // Round net tax payable ONCE at the final balance (ignore paise first, then nearest ₹10).
+  const net = round10(Math.max(0, Math.round((annualTax - credits) * 100) / 100));
   if (age !== 'under60') {
     return {
       net,
@@ -98,8 +104,9 @@ export function calculateTax({
       ? (income <= 1200000 ? Math.min(tax, 60000) : Math.max(0, tax - (income - 1200000)))
       : (income <= 500000 ? Math.min(tax, 12500) : 0);
     const net = tax - rebate;
-    const cess = net * 0.04;
-    return { income, salaryExemptions, standard, deductions, tax, rebate, cess, total: round10(net + cess) };
+    const cess = Math.round(net * 0.04 * 100) / 100;
+    const unroundedTotal = Math.round((net + cess) * 100) / 100;
+    return { income, salaryExemptions, standard, deductions, tax, rebate, cess, unroundedTotal, total: round10(unroundedTotal) };
   }
 
   return {
@@ -176,7 +183,8 @@ if (typeof document !== 'undefined') {
             }
             card.append(dl);
 
-            const schedule = advanceSchedule(r.total, creditsByRegime[key], values.age, values.year);
+            // Pass unrounded tax so final net tax payable is rounded ONCE (s. 288B / s. 516).
+            const schedule = advanceSchedule(r.unroundedTotal, creditsByRegime[key], values.age, values.year);
             const advHeading = document.createElement('h4');
             advHeading.textContent = schedule.historical
               ? 'Advance tax estimate (historical FY 2025–26 schedule)'
