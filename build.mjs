@@ -104,7 +104,7 @@ function buildHeader(pageName, rootPrefix = '') {
     `${link('tax-calculator.html', 'Income Tax Calculator')}` +
     `<a href="${rootPrefix}tax-calculator.html?mode=advance">Advance Tax Calculator</a>` +
     `</div></details>` +
-    `${link('tools.html', 'Free Professional Utilities')}` +
+    `${link('tools.html', 'Educational &amp; Professional Utilities')}` +
     `${link('contact.html', 'Contact')}` +
     `</nav></header>`
   );
@@ -136,7 +136,7 @@ function buildFooter(rootPrefix = '') {
     `<div><h3>Resources</h3>` +
     `<a href="${rootPrefix}insights.html">Knowledge Centre</a><a href="${rootPrefix}faq.html">FAQs</a>` +
     `<a href="${rootPrefix}compliance-calendar.html">Compliance calendar</a>` +
-    `<a href="${rootPrefix}tools.html">Free Professional Utilities</a>` +
+    `<a href="${rootPrefix}tools.html">Educational &amp; Professional Utilities</a>` +
     `<a href="${rootPrefix}resources.html">Useful links</a></div>` +
     `<div><h3>Information</h3><a href="${rootPrefix}privacy.html">Privacy &amp; DPDP</a></div>` +
     `</div><div class="footer-base"><small>vidyarthiandcompany.com</small>` +
