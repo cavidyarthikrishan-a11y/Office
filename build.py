@@ -116,7 +116,7 @@ def build_header(page_name: str, root_prefix: str = "") -> str:
         f'{link("tax-calculator.html", "Income Tax Calculator")}'
         f'<a href="{root_prefix}tax-calculator.html?mode=advance">Advance Tax Calculator</a>'
         f'</div></details>'
-        f'{link("tools.html", "Free Professional Utilities")}'
+        f'{link("tools.html", "Educational &amp; Professional Utilities")}'
         f'{link("contact.html", "Contact")}'
         f'</nav></header>'
     )
@@ -153,7 +153,7 @@ def build_footer(root_prefix: str = "") -> str:
         f'<a href="{root_prefix}insights.html">Knowledge Centre</a>'
         f'<a href="{root_prefix}faq.html">FAQs</a>'
         f'<a href="{root_prefix}compliance-calendar.html">Compliance calendar</a>'
-        f'<a href="{root_prefix}tools.html">Free Professional Utilities</a>'
+        f'<a href="{root_prefix}tools.html">Educational &amp; Professional Utilities</a>'
         f'<a href="{root_prefix}resources.html">Useful links</a></div>'
         f'<div><h3>Information</h3>'
         f'<a href="{root_prefix}privacy.html">Privacy &amp; DPDP</a></div>'
