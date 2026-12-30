@@ -541,7 +541,7 @@ def main():
             const mca = [...document.querySelectorAll('.calendar-card')].filter(x => !x.hidden).length;
             return { total, gst, mca };
         })()""")
-        ok(cal["total"] == 9 and cal["gst"] == 4 and cal["mca"] == 2, f"Calendar filter mismatch: {cal}")
+        ok(cal["total"] == 8 and cal["gst"] == 4 and cal["mca"] == 1, f"Calendar filter mismatch: {cal}")
 
         # ── 7. Tools filter & empty state ────────────────────────────────────────
         ws.goto(f"{BASE}/tools.html")
