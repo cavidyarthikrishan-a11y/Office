@@ -94,41 +94,52 @@ $('#share-article')?.addEventListener('click',async()=>{try{if(navigator.share)a
 // Progressive visual enhancement: content is visible without JavaScript.
 (()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const targets='main>section:not(.shared-banner),main h2,.feature-card,.publication-card,.resource-card,.office-card,.fact-item,.faq,.calendar-card,.due-item,.tool,.profile .experience-focus,.contact-identity,.banner-icon';
+ // Observe leaf cards/items only (avoid nested section + heading + card double-transforms)
+ const targets='.feature-card,.publication-card,.resource-card,.office-card,.fact-item,.faq,.calendar-card,.due-item,.tool,.banner-icon';
  const seen=new WeakSet(),observed=new WeakSet();
  function draw(icon){if(!icon||reduced.matches)return;for(const shape of icon.querySelectorAll('path,rect,circle,line,polyline,polygon'))shape.setAttribute('pathLength','1');icon.classList.add('icon-drawing');setTimeout(()=>icon.classList.remove('icon-drawing'),950)}
  if('IntersectionObserver' in window){
-  const obs=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries){
+  const obs=new IntersectionObserver(entries=>{for(const {target,isIntersecting,boundingClientRect} of entries){
    if(!isIntersecting)continue;obs.unobserve(target);seen.add(target);
    if(reduced.matches)continue;
    if(target.matches('.banner-icon')){draw(target);continue}
-   if(target.matches('section')){target.classList.add('divider-seen')}
+   // Skip elements already comfortably inside the viewport to prevent initial flash/jump
+   if(boundingClientRect.top>=0&&boundingClientRect.top<window.innerHeight*0.85)continue;
    if(target.matches('.feature-card,.publication-card,.fact-item,.due-item,.resource-card,.office-card')){
     const siblings=[...target.parentElement.children].filter(e=>e.matches('.feature-card,.publication-card,.fact-item,.due-item,.resource-card,.office-card'));
-    target.style.setProperty('--stagger',Math.min(siblings.indexOf(target)%5,4)*100+'ms')
+    target.style.setProperty('--stagger',Math.min(siblings.indexOf(target)%4,3)*45+'ms')
    }
    target.classList.add('motion-arriving');target.dataset.motionSeen='true';
-   const clear=()=>target.classList.remove('motion-arriving');target.addEventListener('animationend',clear,{once:true});setTimeout(clear,1150);
+   const clear=()=>{target.classList.remove('motion-arriving');target.style.removeProperty('--stagger')};target.addEventListener('animationend',clear,{once:true});setTimeout(clear,700);
    draw(target.querySelector('.area-icon'))
-  }},{threshold:.07,rootMargin:'0px 0px -10px 0px'});
+  }},{threshold:.05,rootMargin:'0px 0px -8px 0px'});
   const watch=node=>{if(!(node instanceof Element))return;for(const x of [...(node.matches(targets)?[node]:[]),...node.querySelectorAll(targets)])if(!seen.has(x)&&!observed.has(x)){observed.add(x);obs.observe(x)}};
   watch(document.querySelector('main'));
   if('MutationObserver' in window)new MutationObserver(records=>{for(const record of records)for(const el of record.addedNodes)watch(el)}).observe(document.querySelector('main'),{childList:true,subtree:true});
  }
  const bar=document.createElement('div');bar.className='page-progress';bar.setAttribute('aria-hidden','true');const fill=document.createElement('span');bar.append(fill);document.body.prepend(bar);
  const header=document.querySelector('header'),back=document.querySelector('#back-top'),photo=document.querySelector('.mast .banner-photo');
- let pending=false;
+ let pending=false,isScrolled=false,backShown=false,lastDrift=-1,lastProg=-1;
  function render(){
-  pending=false;const y=Math.max(0,window.scrollY),max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-  fill.style.setProperty('--page-progress',String(Math.min(1,y/max)));
-  if(header)header.classList.toggle('scrolled',y>45);
-  if(back)back.hidden=y<480;
-  if(photo)photo.style.setProperty('--photo-drift',(reduced.matches?0:Math.min(24,y*.055))+'px');
+  pending=false;
+  const y=Math.max(0,window.scrollY),max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  const prog=Math.round(Math.min(1,y/max)*1000)/1000;
+  if(prog!==lastProg){lastProg=prog;fill.style.setProperty('--page-progress',String(prog));}
+  // Hysteresis prevents rapid toggling near the threshold
+  const nextScrolled=isScrolled?y>20:y>45;
+  if(nextScrolled!==isScrolled){isScrolled=nextScrolled;if(header)header.classList.toggle('scrolled',isScrolled);}
+  const nextBack=backShown?y>420:y>480;
+  if(nextBack!==backShown){backShown=nextBack;if(back)back.hidden=!backShown;}
+  if(photo){
+   const drift=reduced.matches?0:Math.round(Math.min(24,y*.055)*10)/10;
+   if(drift!==lastDrift){lastDrift=drift;photo.style.setProperty('--photo-drift',drift+'px');}
+  }
  }
  const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(render)}};
- window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
- if('ResizeObserver' in window)new ResizeObserver(schedule).observe(document.body);
- reduced.addEventListener('change',()=>{if(reduced.matches)document.querySelectorAll('.motion-arriving,.icon-drawing').forEach(el=>el.classList.remove('motion-arriving','icon-drawing'));schedule()});schedule();
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule,{passive:true});
+ reduced.addEventListener('change',()=>{if(reduced.matches)document.querySelectorAll('.motion-arriving,.icon-drawing').forEach(el=>el.classList.remove('motion-arriving','icon-drawing'));lastDrift=-1;schedule()});
+ render();
 })();
 document.querySelectorAll('.map-load').forEach(button=>button.addEventListener('click',()=>{
  const frame=document.createElement('iframe');frame.src=button.dataset.map;frame.title=button.closest('.office-card').querySelector('h3').textContent+' — Google Maps';frame.loading='lazy';frame.referrerPolicy='no-referrer-when-downgrade';button.closest('.office-map').replaceChildren(frame);
